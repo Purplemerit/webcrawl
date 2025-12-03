@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python competitor_discovery_agent.py:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

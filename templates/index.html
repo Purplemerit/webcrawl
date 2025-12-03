@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competitor Discovery Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="url"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .example-urls {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .example-urls strong {
+            color: #333;
+        }
+
+        .example-urls a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+
+        .example-urls a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .result-header h2 {
+            margin-bottom: 10px;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .competitors-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .competitors-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .competitors-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .competitors-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .competitors-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .competitors-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .competitors-table td a {
+            color: #667eea;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .competitors-table td a:hover {
+            text-decoration: underline;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .error {
+            display: none;
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 10px;
+            padding: 20px;
+            color: #c33;
+        }
+
+        .error strong {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Competitor Discovery Agent</h1>
+            <p>AI-powered competitor analysis for any product</p>
+        </div>
+
+        <div class="main-card">
+            <div class="input-section">
+                <div class="example-urls">
+                    <strong>Try these examples:</strong>
+                    <a href="#" onclick="setUrl('https://www.apple.com/airpods-pro/'); return false;">AirPods Pro</a>
+                    <a href="#" onclick="setUrl('https://www.nike.com/t/air-max-90-mens-shoes-6n8jD5'); return false;">Nike Shoes</a>
+                    <a href="#" onclick="setUrl('https://www.tesla.com/model3'); return false;">Tesla Model 3</a>
+                </div>
+                <div class="input-group">
+                    <input type="url" id="productUrl" placeholder="Enter product URL (e.g., https://www.apple.com/airpods-pro/)" required>
+                    <button id="discoverBtn" onclick="discover()">Discover Competitors</button>
+                </div>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing product and discovering competitors...</p>
+                <p style="font-size: 14px; color: #999; margin-top: 10px;">This may take 30-60 seconds</p>
+            </div>
+
+            <div class="results" id="results">
+                <div class="result-header">
+                    <h2 id="productName"></h2>
+                    <div class="result-meta">
+                        <span>📁 Category: <span id="category"></span></span>
+                        <span>📄 <span id="totalUrls"></span> Articles Analyzed</span>
+                        <span>✅ <span id="verifiedCount"></span> Competitors Found</span>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="statTotal">0</div>
+                        <div class="stat-label">Articles Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="statVerified">0</div>
+                        <div class="stat-label">Competitors Found</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 20px; color: #333;">Competitor Websites:</h3>
+                <div id="competitorsTableContainer"></div>
+                <button class="download-btn" id="downloadBtn" onclick="downloadCSV()" style="display: none;">
+                    Download as CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setUrl(url) {
+            document.getElementById('productUrl').value = url;
+        }
+
+        async function discover() {
+            const url = document.getElementById('productUrl').value.trim();
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+            const discoverBtn = document.getElementById('discoverBtn');
+
+            // Reset UI
+            errorDiv.style.display = 'none';
+            resultsDiv.style.display = 'none';
+            loadingDiv.style.display = 'none';
+
+            // Validate input
+            if (!url) {
+                errorDiv.innerHTML = '<strong>Error:</strong> Please enter a product URL';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (!url.startsWith('http')) {
+                errorDiv.innerHTML = '<strong>Error:</strong> URL must start with http:// or https://';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Show loading
+            loadingDiv.style.display = 'block';
+            discoverBtn.disabled = true;
+
+            try {
+                const response = await fetch('/discover', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.data);
+                } else {
+                    throw new Error(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                errorDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                errorDiv.style.display = 'block';
+            } finally {
+                loadingDiv.style.display = 'none';
+                discoverBtn.disabled = false;
+            }
+        }
+
+        // Store current results for CSV download
+        let currentResults = null;
+
+        function displayResults(data) {
+            currentResults = data;
+            const resultsDiv = document.getElementById('results');
+            const tableContainer = document.getElementById('competitorsTableContainer');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            // Update header
+            document.getElementById('productName').textContent = data.product_name;
+            document.getElementById('category').textContent = data.category;
+            document.getElementById('totalUrls').textContent = data.competitor_urls.length;
+            document.getElementById('verifiedCount').textContent = data.verified_competitors.length;
+
+            // Update stats
+            document.getElementById('statTotal').textContent = data.competitor_urls.length;
+            document.getElementById('statVerified').textContent = data.verified_competitors.length;
+
+            // Clear and populate table
+            tableContainer.innerHTML = '';
+
+            if (data.verified_competitors.length === 0) {
+                tableContainer.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No competitor websites found</p>';
+                downloadBtn.style.display = 'none';
+            } else {
+                // Create table
+                const table = document.createElement('table');
+                table.className = 'competitors-table';
+
+                // Create table header
+                const thead = document.createElement('thead');
+                thead.innerHTML = `
+                    <tr>
+                        <th>Website Name</th>
+                        <th>Link</th>
+                    </tr>
+                `;
+                table.appendChild(thead);
+
+                // Create table body
+                const tbody = document.createElement('tbody');
+                data.verified_competitors.forEach(competitor => {
+                    const displayName = competitor.brand || competitor.title;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${displayName}</strong></td>
+                        <td><a href="${competitor.url}" target="_blank">${competitor.url}</a></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                table.appendChild(tbody);
+
+                tableContainer.appendChild(table);
+                downloadBtn.style.display = 'inline-block';
+            }
+
+            // Show results
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function downloadCSV() {
+            if (!currentResults || !currentResults.verified_competitors.length) {
+                alert('No data to download');
+                return;
+            }
+
+            // Create CSV content
+            let csv = 'Website Name,Link\n';
+            currentResults.verified_competitors.forEach(competitor => {
+                const displayName = competitor.brand || competitor.title;
+                // Escape commas and quotes in CSV
+                const name = `"${displayName.replace(/"/g, '""')}"`;
+                const url = `"${competitor.url}"`;
+                csv += `${name},${url}\n`;
+            });
+
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `competitors_${currentResults.product_name.replace(/[^a-z0-9]/gi, '_')}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('productUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                discover();
+            }
+        });
+    </script>
+</body>
+</html>

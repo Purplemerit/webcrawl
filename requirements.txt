@@ -1,0 +1,19 @@
+# Core dependencies for Competitor Discovery Agent
+
+# Web Scraping
+crawl4ai>=0.3.0
+
+# AI/LLM
+openai>=1.12.0
+
+# HTTP Requests
+requests>=2.31.0
+
+# Data Validation
+pydantic>=2.6.0
+
+# Async Support (usually comes with Python 3.7+, but explicit listing)
+aiohttp>=3.9.0
+
+# Optional: Environment variable management
+python-dotenv>=1.0.0
